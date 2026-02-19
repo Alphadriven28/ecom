@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Products</h1>
+    <p class="page-subtitle">Manage your product catalogue</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Add New Product</h2>
+    </div>
+    <form method="POST" action="{{ url_for('products') }}" class="form-grid">
+        <div class="form-group">
+            <label for="name">Product Name</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        <div class="form-group">
+            <label for="price">Price (₹)</label>
+            <input type="number" id="price" name="price" step="0.01" min="0" required>
+        </div>
+        <div class="form-group">
+            <label for="stock">Stock</label>
+            <input type="number" id="stock" name="stock" min="0" required>
+        </div>
+        <div class="form-group">
+            <label for="category_id">Category</label>
+            <select id="category_id" name="category_id">
+                <option value="">— Select —</option>
+                {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                {% for s in statuses %}<option value="{{ s }}">{{ s|replace('_',' ')|title }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group form-full">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3"></textarea>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Product</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>All Products ({{ products|length }})</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td>{{ p.id }}</td>
+                    <td>{{ p.name }}</td>
+                    <td>₹{{ "{:,.2f}".format(p.price) }}</td>
+                    <td>{{ p.stock }}</td>
+                    <td>{{ p.category_name or '—' }}</td>
+                    <td><span class="badge badge-{{ p.status }}">{{ p.status|replace('_',' ') }}</span></td>
+                    <td class="actions">
+                        <a href="{{ url_for('products_edit', id=p.id) }}" class="btn btn-sm btn-edit">Edit</a>
+                        <form method="POST" action="{{ url_for('products_delete', id=p.id) }}" class="inline-form"
+                            onsubmit="return confirm('Delete product?')">
+                            <button type="submit" class="btn btn-sm btn-delete">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

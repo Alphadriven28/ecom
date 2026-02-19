@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+{% block title %}Orders{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Orders</h1>
+    <p class="page-subtitle">Manage customer orders</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Create New Order</h2>
+    </div>
+    <form method="POST" action="{{ url_for('orders') }}" class="form-grid">
+        <div class="form-group">
+            <label for="user_id">Customer</label>
+            <select id="user_id" name="user_id" required>
+                <option value="">— Select Customer —</option>
+                {% for u in users %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="total">Total (₹)</label>
+            <input type="number" id="total" name="total" step="0.01" min="0" required>
+        </div>
+        <div class="form-group">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                {% for s in statuses %}<option value="{{ s }}">{{ s|title }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Order</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>All Orders ({{ orders|length }})</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders %}
+                <tr>
+                    <td>#{{ o.id }}</td>
+                    <td>{{ o.user_name }}</td>
+                    <td>₹{{ "{:,.2f}".format(o.total) }}</td>
+                    <td><span class="badge badge-{{ o.status }}">{{ o.status }}</span></td>
+                    <td>{{ o.created_at.strftime('%d %b %Y') if o.created_at else '—' }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('orders_edit', id=o.id) }}" class="btn btn-sm btn-edit">Edit</a>
+                        <form method="POST" action="{{ url_for('orders_delete', id=o.id) }}" class="inline-form"
+                            onsubmit="return confirm('Delete order?')">
+                            <button type="submit" class="btn btn-sm btn-delete">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+{% block title %}Edit Review{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Edit Review #{{ review.id }}</h1>
+    <a href="{{ url_for('reviews') }}" class="btn btn-sm">← Back to Reviews</a>
+</div>
+
+<div class="card">
+    <form method="POST" action="{{ url_for('reviews_edit', id=review.id) }}" class="form-grid">
+        <div class="form-group">
+            <label for="user_id">User</label>
+            <select id="user_id" name="user_id" required>
+                {% for u in users %}<option value="{{ u.id }}" {{ 'selected' if review.user_id==u.id }}>{{ u.name }}
+                </option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="product_id">Product</label>
+            <select id="product_id" name="product_id" required>
+                {% for p in products %}<option value="{{ p.id }}" {{ 'selected' if review.product_id==p.id }}>{{ p.name
+                    }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="rating">Rating (1-5)</label>
+            <select id="rating" name="rating" required>
+                {% for i in range(5, 0, -1) %}
+                <option value="{{ i }}" {{ 'selected' if review.rating==i }}>{{ '⭐' * i }} ({{ i }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group form-full">
+            <label for="comment">Comment</label>
+            <textarea id="comment" name="comment" rows="3">{{ review.comment or '' }}</textarea>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Update Review</button>
+            <a href="{{ url_for('reviews') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

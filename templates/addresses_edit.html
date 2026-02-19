@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% block title %}Edit Address{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Edit Address #{{ address.id }}</h1>
+    <a href="{{ url_for('addresses') }}" class="btn btn-sm">← Back to Addresses</a>
+</div>
+
+<div class="card">
+    <form method="POST" action="{{ url_for('addresses_edit', id=address.id) }}" class="form-grid">
+        <div class="form-group">
+            <label for="user_id">User</label>
+            <select id="user_id" name="user_id" required>
+                {% for u in users %}<option value="{{ u.id }}" {{ 'selected' if address.user_id==u.id }}>{{ u.name }}
+                </option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="street">Street</label>
+            <input type="text" id="street" name="street" value="{{ address.street }}" required>
+        </div>
+        <div class="form-group">
+            <label for="city">City</label>
+            <input type="text" id="city" name="city" value="{{ address.city }}" required>
+        </div>
+        <div class="form-group">
+            <label for="state">State</label>
+            <input type="text" id="state" name="state" value="{{ address.state }}" required>
+        </div>
+        <div class="form-group">
+            <label for="zip_code">ZIP Code</label>
+            <input type="text" id="zip_code" name="zip_code" value="{{ address.zip_code }}" required>
+        </div>
+        <div class="form-group">
+            <label for="country">Country</label>
+            <input type="text" id="country" name="country" value="{{ address.country }}">
+        </div>
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="is_default" value="1" {{ 'checked' if address.is_default }}> Set as default
+            </label>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Update Address</button>
+            <a href="{{ url_for('addresses') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

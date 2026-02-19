@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+{% block title %}Order Items{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Order Items</h1>
+    <p class="page-subtitle">Manage line items for orders</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Add Order Item</h2>
+    </div>
+    <form method="POST" action="{{ url_for('order_items') }}" class="form-grid">
+        <div class="form-group">
+            <label for="order_id">Order</label>
+            <select id="order_id" name="order_id" required>
+                <option value="">— Select Order —</option>
+                {% for o in orders %}<option value="{{ o.id }}">Order #{{ o.id }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="product_id">Product</label>
+            <select id="product_id" name="product_id" required>
+                <option value="">— Select Product —</option>
+                {% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" name="quantity" min="1" value="1" required>
+        </div>
+        <div class="form-group">
+            <label for="price">Unit Price (₹)</label>
+            <input type="number" id="price" name="price" step="0.01" min="0" required>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Item</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>All Order Items ({{ order_items|length }})</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Order</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Subtotal</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for oi in order_items %}
+                <tr>
+                    <td>{{ oi.id }}</td>
+                    <td>#{{ oi.order_id }}</td>
+                    <td>{{ oi.product_name }}</td>
+                    <td>{{ oi.quantity }}</td>
+                    <td>₹{{ "{:,.2f}".format(oi.price) }}</td>
+                    <td>₹{{ "{:,.2f}".format(oi.price * oi.quantity) }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('order_items_edit', id=oi.id) }}" class="btn btn-sm btn-edit">Edit</a>
+                        <form method="POST" action="{{ url_for('order_items_delete', id=oi.id) }}" class="inline-form"
+                            onsubmit="return confirm('Remove order item?')">
+                            <button type="submit" class="btn btn-sm btn-delete">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'layout.html' %}
+{% block title %}Audit Log{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>📜 Audit Log</h1>
+        <p class="page-subtitle">Automatic trigger-based activity log</p>
+    </div>
+</div>
+
+<!-- Trigger Info Cards -->
+<div class="stat-grid" style="margin-bottom: 2rem;">
+    <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-info">
+            <span class="stat-value">T1–T2</span>
+            <span class="stat-label">Stock Auto-Update</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🧮</div>
+        <div class="stat-info">
+            <span class="stat-value">T3–T5</span>
+            <span class="stat-label">Order Total Calc</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🚫</div>
+        <div class="stat-info">
+            <span class="stat-value">T6</span>
+            <span class="stat-label">Out-of-Stock Auto</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📝</div>
+        <div class="stat-info">
+            <span class="stat-value">T7–T9</span>
+            <span class="stat-label">Payment Audit</span>
+        </div>
+    </div>
+</div>
+
+<!-- Trigger Descriptions -->
+<div class="card" style="margin-bottom: 2rem;">
+    <h2 style="margin-bottom: 1rem; color: var(--accent);">Active Triggers (9 Total)</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Trigger Name</th>
+                <th>Table</th>
+                <th>Event</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in triggers %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ t.TRIGGER_NAME }}</strong></td>
+                <td>{{ t.EVENT_OBJECT_TABLE }}</td>
+                <td><span
+                        class="badge badge-{{ 'green' if t.EVENT_MANIPULATION == 'INSERT' else ('yellow' if t.EVENT_MANIPULATION == 'UPDATE' else 'red') }}">{{
+                        t.EVENT_MANIPULATION }}</span></td>
+                <td>{{ t.ACTION_TIMING }} {{ t.EVENT_MANIPULATION }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Audit Log Entries -->
+<div class="card">
+    <h2 style="margin-bottom: 1rem; color: var(--accent);">Payment Audit Trail</h2>
+    {% if logs %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Table</th>
+                <th>Record ID</th>
+                <th>Action</th>
+                <th>Old Values</th>
+                <th>New Values</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>#{{ log.id }}</td>
+                <td>{{ log.table_name }}</td>
+                <td>{{ log.record_id }}</td>
+                <td>
+                    <span
+                        class="badge badge-{{ 'green' if log.action == 'INSERT' else ('yellow' if log.action == 'UPDATE' else 'red') }}">
+                        {{ log.action }}
+                    </span>
+                </td>
+                <td style="font-size: 0.85rem; max-width: 250px; word-break: break-word;">{{ log.old_values or '—' }}
+                </td>
+                <td style="font-size: 0.85rem; max-width: 250px; word-break: break-word;">{{ log.new_values or '—' }}
+                </td>
+                <td>{{ log.changed_at.strftime('%d %b %Y %H:%M') if log.changed_at else '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+        <p style="font-size: 2rem; margin-bottom: 0.5rem;">📭</p>
+        <p>No audit entries yet. Try creating, editing, or deleting a <strong>Payment</strong> to see triggers in
+            action!</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

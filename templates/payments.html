@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+{% block title %}Payments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Payments</h1>
+    <p class="page-subtitle">Track and manage payments</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Record Payment</h2>
+    </div>
+    <form method="POST" action="{{ url_for('payments') }}" class="form-grid">
+        <div class="form-group">
+            <label for="order_id">Order</label>
+            <select id="order_id" name="order_id" required>
+                <option value="">— Select Order —</option>
+                {% for o in orders %}<option value="{{ o.id }}">Order #{{ o.id }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="amount">Amount (₹)</label>
+            <input type="number" id="amount" name="amount" step="0.01" min="0" required>
+        </div>
+        <div class="form-group">
+            <label for="method">Method</label>
+            <select id="method" name="method">
+                {% for m in methods %}<option value="{{ m }}">{{ m|replace('_',' ')|title }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                {% for s in statuses %}<option value="{{ s }}">{{ s|title }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Record Payment</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>All Payments ({{ payments|length }})</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Order</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for py in payments %}
+                <tr>
+                    <td>{{ py.id }}</td>
+                    <td>#{{ py.order_id }}</td>
+                    <td>₹{{ "{:,.2f}".format(py.amount) }}</td>
+                    <td>{{ py.method|replace('_',' ')|title }}</td>
+                    <td><span class="badge badge-{{ py.status }}">{{ py.status }}</span></td>
+                    <td>{{ py.paid_at.strftime('%d %b %Y') if py.paid_at else '—' }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('payments_edit', id=py.id) }}" class="btn btn-sm btn-edit">Edit</a>
+                        <form method="POST" action="{{ url_for('payments_delete', id=py.id) }}" class="inline-form"
+                            onsubmit="return confirm('Delete payment?')">
+                            <button type="submit" class="btn btn-sm btn-delete">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

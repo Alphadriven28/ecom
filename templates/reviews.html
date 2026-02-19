@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+{% block title %}Reviews{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Reviews</h1>
+    <p class="page-subtitle">Manage product reviews</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Add New Review</h2>
+    </div>
+    <form method="POST" action="{{ url_for('reviews') }}" class="form-grid">
+        <div class="form-group">
+            <label for="user_id">User</label>
+            <select id="user_id" name="user_id" required>
+                <option value="">— Select User —</option>
+                {% for u in users %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="product_id">Product</label>
+            <select id="product_id" name="product_id" required>
+                <option value="">— Select Product —</option>
+                {% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="rating">Rating (1-5)</label>
+            <select id="rating" name="rating" required>
+                <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                <option value="4">⭐⭐⭐⭐ (4)</option>
+                <option value="3">⭐⭐⭐ (3)</option>
+                <option value="2">⭐⭐ (2)</option>
+                <option value="1">⭐ (1)</option>
+            </select>
+        </div>
+        <div class="form-group form-full">
+            <label for="comment">Comment</label>
+            <textarea id="comment" name="comment" rows="3"></textarea>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Submit Review</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>All Reviews ({{ reviews|length }})</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Product</th>
+                    <th>Rating</th>
+                    <th>Comment</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reviews %}
+                <tr>
+                    <td>{{ r.id }}</td>
+                    <td>{{ r.user_name }}</td>
+                    <td>{{ r.product_name }}</td>
+                    <td><span class="stars">{{ '⭐' * r.rating }}</span></td>
+                    <td class="comment-cell">{{ r.comment or '—' }}</td>
+                    <td>{{ r.created_at.strftime('%d %b %Y') if r.created_at else '—' }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('reviews_edit', id=r.id) }}" class="btn btn-sm btn-edit">Edit</a>
+                        <form method="POST" action="{{ url_for('reviews_delete', id=r.id) }}" class="inline-form"
+                            onsubmit="return confirm('Delete review?')">
+                            <button type="submit" class="btn btn-sm btn-delete">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

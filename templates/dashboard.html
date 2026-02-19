@@ -1,0 +1,116 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <p class="page-subtitle">Overview of your e-commerce store</p>
+</div>
+
+<!-- ─── Stat Cards ─── -->
+<div class="stats-grid">
+    <div class="stat-card stat-purple">
+        <div class="stat-icon">👤</div>
+        <div class="stat-info">
+            <span class="stat-value">{{ stats.total_users }}</span>
+            <span class="stat-label">Total Users</span>
+        </div>
+    </div>
+    <div class="stat-card stat-blue">
+        <div class="stat-icon">📦</div>
+        <div class="stat-info">
+            <span class="stat-value">{{ stats.total_products }}</span>
+            <span class="stat-label">Products</span>
+        </div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-icon">📑</div>
+        <div class="stat-info">
+            <span class="stat-value">{{ stats.total_orders }}</span>
+            <span class="stat-label">Total Orders</span>
+        </div>
+    </div>
+    <div class="stat-card stat-gold">
+        <div class="stat-icon">💰</div>
+        <div class="stat-info">
+            <span class="stat-value">₹{{ "{:,.2f}".format(stats.total_revenue) }}</span>
+            <span class="stat-label">Revenue (Delivered)</span>
+        </div>
+    </div>
+    <div class="stat-card stat-teal">
+        <div class="stat-icon">🏷️</div>
+        <div class="stat-info">
+            <span class="stat-value">{{ stats.total_categories }}</span>
+            <span class="stat-label">Categories</span>
+        </div>
+    </div>
+    <div class="stat-card stat-pink">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-info">
+            <span class="stat-value">{{ stats.total_reviews }}</span>
+            <span class="stat-label">Reviews</span>
+        </div>
+    </div>
+    <div class="stat-card stat-orange">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-info">
+            <span class="stat-value">{{ stats.pending_orders }}</span>
+            <span class="stat-label">Pending Orders</span>
+        </div>
+    </div>
+    <div class="stat-card stat-red">
+        <div class="stat-icon">💳</div>
+        <div class="stat-info">
+            <span class="stat-value">{{ stats.pending_payments }}</span>
+            <span class="stat-label">Pending Payments</span>
+        </div>
+    </div>
+</div>
+
+<!-- ─── Recent Orders ─── -->
+<div class="card">
+    <div class="card-header">
+        <h2>Recent Orders</h2>
+        <a href="{{ url_for('orders') }}" class="btn btn-sm">View All →</a>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in recent_orders %}
+                <tr>
+                    <td>#{{ o.id }}</td>
+                    <td>{{ o.user_name }}</td>
+                    <td>₹{{ "{:,.2f}".format(o.total) }}</td>
+                    <td><span class="badge badge-{{ o.status }}">{{ o.status }}</span></td>
+                    <td>{{ o.created_at.strftime('%d %b %Y') if o.created_at else '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ─── Quick Actions ─── -->
+<div class="card">
+    <div class="card-header">
+        <h2>Quick Actions</h2>
+    </div>
+    <div class="quick-actions">
+        <a href="{{ url_for('users') }}" class="action-card"><span>👤</span> Add User</a>
+        <a href="{{ url_for('products') }}" class="action-card"><span>📦</span> Add Product</a>
+        <a href="{{ url_for('orders') }}" class="action-card"><span>📑</span> New Order</a>
+        <a href="{{ url_for('payments') }}" class="action-card"><span>💳</span> Record Payment</a>
+        <a href="{{ url_for('reviews') }}" class="action-card"><span>⭐</span> Add Review</a>
+        <a href="{{ url_for('categories') }}" class="action-card"><span>🏷️</span> New Category</a>
+    </div>
+</div>
+{% endblock %}

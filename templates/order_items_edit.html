@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% block title %}Edit Order Item{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Edit Order Item #{{ item.id }}</h1>
+    <a href="{{ url_for('order_items') }}" class="btn btn-sm">← Back to Order Items</a>
+</div>
+
+<div class="card">
+    <form method="POST" action="{{ url_for('order_items_edit', id=item.id) }}" class="form-grid">
+        <div class="form-group">
+            <label for="order_id">Order</label>
+            <select id="order_id" name="order_id" required>
+                {% for o in orders %}<option value="{{ o.id }}" {{ 'selected' if item.order_id==o.id }}>Order #{{ o.id
+                    }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="product_id">Product</label>
+            <select id="product_id" name="product_id" required>
+                {% for p in products %}<option value="{{ p.id }}" {{ 'selected' if item.product_id==p.id }}>{{ p.name }}
+                </option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" name="quantity" min="1" value="{{ item.quantity }}" required>
+        </div>
+        <div class="form-group">
+            <label for="price">Unit Price (₹)</label>
+            <input type="number" id="price" name="price" step="0.01" min="0" value="{{ item.price }}" required>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Update Item</button>
+            <a href="{{ url_for('order_items') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

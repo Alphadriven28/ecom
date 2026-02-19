@@ -1,0 +1,96 @@
+{% extends "layout.html" %}
+{% block title %}Addresses{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Addresses</h1>
+    <p class="page-subtitle">Manage user shipping addresses</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Add New Address</h2>
+    </div>
+    <form method="POST" action="{{ url_for('addresses') }}" class="form-grid">
+        <div class="form-group">
+            <label for="user_id">User</label>
+            <select id="user_id" name="user_id" required>
+                <option value="">— Select User —</option>
+                {% for u in users %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="street">Street</label>
+            <input type="text" id="street" name="street" required>
+        </div>
+        <div class="form-group">
+            <label for="city">City</label>
+            <input type="text" id="city" name="city" required>
+        </div>
+        <div class="form-group">
+            <label for="state">State</label>
+            <input type="text" id="state" name="state" required>
+        </div>
+        <div class="form-group">
+            <label for="zip_code">ZIP Code</label>
+            <input type="text" id="zip_code" name="zip_code" required>
+        </div>
+        <div class="form-group">
+            <label for="country">Country</label>
+            <input type="text" id="country" name="country" value="India">
+        </div>
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="is_default" value="1"> Set as default
+            </label>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Address</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>All Addresses ({{ addresses|length }})</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Street</th>
+                    <th>City</th>
+                    <th>State</th>
+                    <th>ZIP</th>
+                    <th>Country</th>
+                    <th>Default</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in addresses %}
+                <tr>
+                    <td>{{ a.id }}</td>
+                    <td>{{ a.user_name }}</td>
+                    <td>{{ a.street }}</td>
+                    <td>{{ a.city }}</td>
+                    <td>{{ a.state }}</td>
+                    <td>{{ a.zip_code }}</td>
+                    <td>{{ a.country }}</td>
+                    <td>{{ '✅' if a.is_default else '—' }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('addresses_edit', id=a.id) }}" class="btn btn-sm btn-edit">Edit</a>
+                        <form method="POST" action="{{ url_for('addresses_delete', id=a.id) }}" class="inline-form"
+                            onsubmit="return confirm('Delete address?')">
+                            <button type="submit" class="btn btn-sm btn-delete">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

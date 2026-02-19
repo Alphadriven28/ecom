@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+{% block title %}Cart Items{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Cart Items</h1>
+    <p class="page-subtitle">Manage items inside shopping carts</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Add Cart Item</h2>
+    </div>
+    <form method="POST" action="{{ url_for('cart_items') }}" class="form-grid">
+        <div class="form-group">
+            <label for="cart_id">Cart</label>
+            <select id="cart_id" name="cart_id" required>
+                <option value="">— Select Cart —</option>
+                {% for c in carts %}<option value="{{ c.id }}">Cart #{{ c.id }} ({{ c.user_name }})</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="product_id">Product</label>
+            <select id="product_id" name="product_id" required>
+                <option value="">— Select Product —</option>
+                {% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" name="quantity" min="1" value="1" required>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Item</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>All Cart Items ({{ cart_items|length }})</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Cart</th>
+                    <th>User</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ci in cart_items %}
+                <tr>
+                    <td>{{ ci.id }}</td>
+                    <td>#{{ ci.cart_id }}</td>
+                    <td>{{ ci.user_name }}</td>
+                    <td>{{ ci.product_name }}</td>
+                    <td>{{ ci.quantity }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('cart_items_edit', id=ci.id) }}" class="btn btn-sm btn-edit">Edit</a>
+                        <form method="POST" action="{{ url_for('cart_items_delete', id=ci.id) }}" class="inline-form"
+                            onsubmit="return confirm('Remove cart item?')">
+                            <button type="submit" class="btn btn-sm btn-delete">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

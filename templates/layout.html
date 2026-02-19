@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ShopAdmin{% endblock %} — E-Commerce Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- ─── Sidebar Navigation ─── -->
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-icon">🛒</span>
+            <span class="brand-text">ShopAdmin</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">📊 Dashboard</a></li>
+            <li class="nav-section">People</li>
+            <li><a href="{{ url_for('users') }}" class="{{ 'active' if 'users' in request.endpoint }}">👤 Users</a></li>
+            <li><a href="{{ url_for('addresses') }}" class="{{ 'active' if 'addresses' in request.endpoint }}">📍 Addresses</a></li>
+            <li class="nav-section">Catalogue</li>
+            <li><a href="{{ url_for('categories') }}" class="{{ 'active' if 'categories' in request.endpoint }}">🏷️ Categories</a></li>
+            <li><a href="{{ url_for('products') }}" class="{{ 'active' if 'products' in request.endpoint }}">📦 Products</a></li>
+            <li><a href="{{ url_for('reviews') }}" class="{{ 'active' if 'reviews' in request.endpoint }}">⭐ Reviews</a></li>
+            <li class="nav-section">Sales</li>
+            <li><a href="{{ url_for('carts') }}" class="{{ 'active' if request.endpoint == 'carts' }}">🛒 Carts</a></li>
+            <li><a href="{{ url_for('cart_items') }}" class="{{ 'active' if 'cart_items' in request.endpoint }}">📋 Cart Items</a></li>
+            <li><a href="{{ url_for('orders') }}" class="{{ 'active' if request.endpoint == 'orders' }}">📑 Orders</a></li>
+            <li><a href="{{ url_for('order_items') }}" class="{{ 'active' if 'order_items' in request.endpoint }}">📝 Order Items</a></li>
+            <li><a href="{{ url_for('payments') }}" class="{{ 'active' if 'payments' in request.endpoint }}">💳 Payments</a></li>
+            <li class="nav-section">Audit & Logs</li>
+            <li><a href="{{ url_for('audit_log') }}" class="{{ 'active' if 'audit_log' in request.endpoint }}">📜 Audit Log</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <p>© 2026 ShopAdmin</p>
+        </div>
+    </nav>
+
+    <!-- ─── Main Content ─── -->
+    <main class="main-content">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for msg in messages %}
+            <div class="flash-message">
+                <span>{{ msg }}</span>
+                <button class="flash-close" onclick="this.parentElement.remove()">✕</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="content-wrapper">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- ─── Footer ─── -->
+    <footer class="main-footer">
+        <p>ShopAdmin E-Commerce Manager &mdash; Built with Flask &amp; MySQL</p>
+    </footer>
+</body>
+</html>
